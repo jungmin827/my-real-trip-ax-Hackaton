@@ -134,5 +134,97 @@ class RegionsLodgingTests(unittest.TestCase):
         self.assertEqual(out["status"], 429)
 
 
+class FlightAirportsTests(unittest.TestCase):
+    def setUp(self):
+        os.environ["MRT_API_KEY"] = "test-key"
+
+    def test_airports_sends_keyword_size_and_unwraps_data(self):
+        captured = {}
+        def fake_http(url, *, payload=None, **kw):
+            captured.update(payload); captured["url"] = url
+            return {"data": {"airports": [{"airport": {"code": "ICN"},
+                                           "city": {"code": "SEL"}}]},
+                    "meta": {}, "result": {"status": 200, "code": "success"}}
+        with mock.patch.object(mrt_api, "http_json", fake_http):
+            out = run_cli(["airports", "--keyword", "인천"])
+        self.assertTrue(captured["url"].endswith(
+            "/v1/products/flight/airport-autocomplete"))
+        self.assertEqual(captured["keyword"], "인천")
+        self.assertEqual(captured["size"], 5)               # 기본값
+        self.assertEqual(out["airports"][0]["airport"]["code"], "ICN")
+
+    def test_airports_propagates_error_json(self):
+        def fake_http(url, **kw):
+            return {"error": "HTTP 401", "status": 401, "hint": ""}
+        with mock.patch.object(mrt_api, "http_json", fake_http):
+            out = run_cli(["airports", "--keyword", "인천"])
+        self.assertEqual(out["status"], 401)
+
+
+class FlightCalendarTests(unittest.TestCase):
+    def setUp(self):
+        os.environ["MRT_API_KEY"] = "test-key"
+
+    def test_flights_with_dates_uses_calendar_endpoint(self):
+        captured = {}
+        def fake_http(url, *, payload=None, **kw):
+            captured.update(payload); captured["url"] = url
+            return {"data": [{"totalPrice": 300000}],
+                    "meta": {}, "result": {"status": 200, "code": "success"}}
+        with mock.patch.object(mrt_api, "http_json", fake_http):
+            out = run_cli(["flights", "--dep", "ICN", "--arr", "KIX",
+                           "--period", "5", "--start", "2026-08-01",
+                           "--end", "2026-08-31"])
+        self.assertTrue(captured["url"].endswith("/v1/products/flight/calendar"))
+        # depCityCd/arrCityCd 이름이지만 값은 IATA 공항코드
+        self.assertEqual(captured["depCityCd"], "ICN")
+        self.assertEqual(captured["arrCityCd"], "KIX")
+        self.assertEqual(captured["period"], 5)
+        self.assertEqual(captured["startDate"], "2026-08-01")
+        self.assertEqual(captured["endDate"], "2026-08-31")
+        self.assertEqual(out["source"], "calendar")
+
+    def test_flights_without_dates_uses_window_endpoint(self):
+        captured = {}
+        def fake_http(url, *, payload=None, **kw):
+            captured.update(payload); captured["url"] = url
+            return {"data": [{"totalPrice": 300000}],
+                    "meta": {}, "result": {"status": 200, "code": "success"}}
+        with mock.patch.object(mrt_api, "http_json", fake_http):
+            out = run_cli(["flights", "--dep", "ICN", "--arr", "KIX",
+                           "--period", "5"])
+        self.assertTrue(captured["url"].endswith(
+            "/v1/products/flight/calendar/window"))
+        self.assertNotIn("startDate", captured)
+        self.assertEqual(out["source"], "window")
+
+    def test_flights_sorts_by_total_price_and_truncates(self):
+        def fake_http(url, *, payload=None, **kw):
+            return {"data": [{"totalPrice": 500000}, {"totalPrice": 100000},
+                             {"totalPrice": 300000}],
+                    "meta": {}, "result": {"status": 200, "code": "success"}}
+        with mock.patch.object(mrt_api, "http_json", fake_http):
+            out = run_cli(["flights", "--dep", "ICN", "--arr", "KIX",
+                           "--period", "4", "--max-items", "2"])
+        self.assertEqual([i["totalPrice"] for i in out["items"]],
+                         [100000, 300000])                  # 오름차순·절단
+        self.assertEqual(out["dep"], "ICN")
+        self.assertEqual(out["arr"], "KIX")
+        self.assertEqual(out["period"], 4)
+
+    def test_flights_propagates_error_json(self):
+        def fake_http(url, **kw):
+            return {"data": {"error": "bad"}} if False else {
+                "error": "HTTP 400", "status": 400, "hint": ""}
+        with mock.patch.object(mrt_api, "http_json", fake_http):
+            out = run_cli(["flights", "--dep", "ICN", "--arr", "KIX",
+                           "--period", "3"])
+        self.assertEqual(out["status"], 400)
+
+    def test_flights_rejects_period_out_of_range(self):
+        with self.assertRaises(SystemExit):
+            run_cli(["flights", "--dep", "ICN", "--arr", "KIX", "--period", "8"])
+
+
 if __name__ == "__main__":
     unittest.main()

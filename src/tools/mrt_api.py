@@ -121,6 +121,42 @@ def cmd_lodging(args):
           "items": items[: args.max_items]})
 
 
+def cmd_airports(args):
+    resp = http_json(f"{BASE}/v1/products/flight/airport-autocomplete",
+                     payload={"keyword": args.keyword, "size": args.size},
+                     headers=_headers(), min_interval=INTERVAL_AUTOCOMPLETE)
+    if is_error(resp):
+        emit(resp)
+        return
+    emit(_unwrap(resp))
+
+
+def cmd_flights(args):
+    # depCityCd/arrCityCd는 이름과 달리 IATA 공항코드(airport.code)를 받는다.
+    payload = {"depCityCd": args.dep, "arrCityCd": args.arr, "period": args.period}
+    if args.start and args.end:
+        payload["startDate"] = args.start
+        payload["endDate"] = args.end
+        url = f"{BASE}/v1/products/flight/calendar"
+        source = "calendar"
+    else:
+        url = f"{BASE}/v1/products/flight/calendar/window"
+        source = "window"
+    resp = http_json(url, payload=payload, headers=_headers(),
+                     min_interval=INTERVAL_AUTOCOMPLETE)
+    if is_error(resp):
+        emit(resp)
+        return
+    data = _unwrap(resp)
+    if is_error(data):
+        emit(data)
+        return
+    # data는 캘린더 원소 리스트(숙소와 달리 dict 아님). totalPrice 오름차순 정렬.
+    items = sorted(data or [], key=lambda x: x.get("totalPrice", float("inf")))
+    emit({"dep": args.dep, "arr": args.arr, "period": args.period,
+          "source": source, "items": items[: args.max_items]})
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="MRT 파트너 조회 API CLI")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -171,6 +207,27 @@ def main(argv=None):
     l.add_argument("--star-rating", help="threestar,fourstar,fivestar 콤마 구분")
     l.add_argument("--max-items", type=int, default=10)
     l.set_defaults(fn=cmd_lodging)
+
+    ap = sub.add_parser("airports", help="공항 자동완성 (IATA airport.code 획득 — flights 선행)")
+    ap.add_argument("--keyword", required=True)
+    ap.add_argument("--size", type=int, default=5)
+    ap.set_defaults(fn=cmd_airports)
+
+    fl = sub.add_parser(
+        "flights",
+        help="항공 캘린더 최저가 (start/end 지정 시 calendar, 미지정 시 window 180일)")
+    # --dep/--arr는 도시코드가 아닌 IATA 공항코드(airports의 airport.code) — API 함정
+    fl.add_argument("--dep", required=True, metavar="IATA",
+                    help="출발 공항 IATA 코드(예 ICN) — 도시코드 아님")
+    fl.add_argument("--arr", required=True, metavar="IATA",
+                    help="도착 공항 IATA 코드(예 KIX) — 도시코드 아님")
+    fl.add_argument("--period", type=int, required=True, choices=range(3, 8),
+                    metavar="3~7", help="여행 기간 일수(3~7)")
+    fl.add_argument("--start", metavar="YYYY-MM-DD",
+                    help="지정 시 --end와 함께 calendar 엔드포인트 사용")
+    fl.add_argument("--end", metavar="YYYY-MM-DD")
+    fl.add_argument("--max-items", type=int, default=10)
+    fl.set_defaults(fn=cmd_flights)
 
     args = p.parse_args(argv)
     args.fn(args)
