@@ -13,6 +13,8 @@ BASE = "https://partner-ext-api.myrealtrip.com"
 INTERVAL_TNA = 0.6        # categories/search/detail: 200/분
 INTERVAL_CAL = 1.2        # calendars: 100/분
 INTERVAL_OPT = 2.4        # options: 50/분
+INTERVAL_AUTOCOMPLETE = 0.1   # region-autocomplete: 1,000/분
+INTERVAL_LODGING = 2.4        # accommodation search: 50/분 — 보수적
 
 
 def _headers():
@@ -72,6 +74,53 @@ def cmd_calendars(args):
                    headers=_headers(), min_interval=INTERVAL_CAL))
 
 
+def _unwrap(resp):
+    # 숙소·항공 API 응답 봉투 {data, meta, result} → data만 반환 (없으면 그대로)
+    if isinstance(resp, dict) and isinstance(resp.get("data"), (dict, list)):
+        return resp["data"]
+    return resp
+
+
+def cmd_regions(args):
+    resp = http_json(f"{BASE}/v1/products/accommodation/region-autocomplete",
+                     payload={"keyword": args.query, "isDomestic": args.domestic},
+                     headers=_headers(), min_interval=INTERVAL_AUTOCOMPLETE)
+    if is_error(resp):
+        emit(resp)
+        return
+    emit(_unwrap(resp))
+
+
+def cmd_lodging(args):
+    items, page, total = [], 0, None
+    headers = _headers()
+    size = min(args.max_items, 20)
+    while len(items) < args.max_items:
+        payload = {"regionId": args.region_id, "checkIn": args.check_in,
+                   "checkOut": args.check_out, "adultCount": args.adults,
+                   "page": page, "size": size}
+        if args.children:
+            payload["childCount"] = args.children
+        if args.star_rating:
+            payload["starRating"] = args.star_rating
+        resp = http_json(f"{BASE}/v1/products/accommodation/search",
+                         payload=payload, headers=headers,
+                         min_interval=INTERVAL_LODGING)
+        if is_error(resp):
+            emit(resp)
+            return
+        data = _unwrap(resp)
+        total = data.get("totalCount", total)
+        batch = data.get("items") or []
+        items.extend(batch)
+        # 숙소 응답엔 hasNextPage가 없음 → 빈 배치·totalCount 도달 시 종료
+        if not batch or (total is not None and len(items) >= total):
+            break
+        page += 1
+    emit({"regionId": args.region_id, "totalCount": total,
+          "items": items[: args.max_items]})
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="MRT 파트너 조회 API CLI")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -103,6 +152,25 @@ def main(argv=None):
     cal.add_argument("--gid", required=True)
     cal.add_argument("--date", required=True, metavar="YYYY-MM-DD")
     cal.set_defaults(fn=cmd_calendars)
+
+    r = sub.add_parser("regions", help="숙소 지역 자동완성 (regionId 획득 — lodging 선행)")
+    r.add_argument("--query", required=True)
+    dom = r.add_mutually_exclusive_group(required=True)
+    dom.add_argument("--domestic", dest="domestic", action="store_true",
+                     help="국내 지역")
+    dom.add_argument("--overseas", dest="domestic", action="store_false",
+                     help="해외 지역")
+    r.set_defaults(fn=cmd_regions)
+
+    l = sub.add_parser("lodging", help="숙소 검색 (page 0-based/size — 투어와 다름)")
+    l.add_argument("--region-id", required=True, type=int)
+    l.add_argument("--check-in", required=True, metavar="YYYY-MM-DD")
+    l.add_argument("--check-out", required=True, metavar="YYYY-MM-DD")
+    l.add_argument("--adults", type=int, default=2)
+    l.add_argument("--children", type=int, default=0)
+    l.add_argument("--star-rating", help="threestar,fourstar,fivestar 콤마 구분")
+    l.add_argument("--max-items", type=int, default=10)
+    l.set_defaults(fn=cmd_lodging)
 
     args = p.parse_args(argv)
     args.fn(args)
