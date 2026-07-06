@@ -59,6 +59,19 @@ def cmd_detail(args):
                    headers=_headers(), min_interval=INTERVAL_TNA))
 
 
+def cmd_options(args):
+    emit(http_json(f"{BASE}/v1/products/tna/options",
+                   payload={"gid": args.gid, "selectedDate": args.date},
+                   headers=_headers(), min_interval=INTERVAL_OPT))
+
+
+def cmd_calendars(args):
+    # basePrice는 표시용 문자열 — 파싱·가공 없이 그대로 통과시킨다.
+    emit(http_json(f"{BASE}/v1/products/tna/calendars",
+                   payload={"gid": args.gid, "selectedDate": args.date},
+                   headers=_headers(), min_interval=INTERVAL_CAL))
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="MRT 파트너 조회 API CLI")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -80,6 +93,16 @@ def main(argv=None):
     d = sub.add_parser("detail", help="상품 상세 (일부 연동 상품은 미제공 가능)")
     d.add_argument("--gid", required=True)
     d.set_defaults(fn=cmd_detail)
+
+    o = sub.add_parser("options", help="날짜별 옵션·숫자 가격(salePrice) 조회")
+    o.add_argument("--gid", required=True)
+    o.add_argument("--date", required=True, metavar="YYYY-MM-DD")
+    o.set_defaults(fn=cmd_options)
+
+    cal = sub.add_parser("calendars", help="월 캘린더·예약불가일·instantConfirm 조회")
+    cal.add_argument("--gid", required=True)
+    cal.add_argument("--date", required=True, metavar="YYYY-MM-DD")
+    cal.set_defaults(fn=cmd_calendars)
 
     args = p.parse_args(argv)
     args.fn(args)

@@ -63,5 +63,29 @@ class SearchPaginationTests(unittest.TestCase):
         self.assertEqual(out["categories"][0]["value"], "tour")
 
 
+class OptionsCalendarsTests(unittest.TestCase):
+    def setUp(self):
+        os.environ["MRT_API_KEY"] = "test-key"
+
+    def test_options_sends_gid_and_date(self):
+        captured = {}
+        def fake_http(url, *, payload=None, **kw):
+            captured.update(payload); captured["url"] = url
+            return {"options": [{"id": 1, "salePrice": 15000}]}
+        with mock.patch.object(mrt_api, "http_json", fake_http):
+            out = run_cli(["options", "--gid", "G1", "--date", "2026-08-01"])
+        self.assertTrue(captured["url"].endswith("/v1/products/tna/options"))
+        self.assertEqual(captured["gid"], "G1")
+        self.assertEqual(captured["selectedDate"], "2026-08-01")
+        self.assertEqual(out["options"][0]["salePrice"], 15000)
+
+    def test_calendars_passes_baseprice_untouched(self):
+        def fake_http(url, *, payload=None, **kw):
+            return {"date": "2026-08", "basePrice": "15,000원~", "blockDates": []}
+        with mock.patch.object(mrt_api, "http_json", fake_http):
+            out = run_cli(["calendars", "--gid", "G1", "--date", "2026-08-01"])
+        self.assertEqual(out["basePrice"], "15,000원~")   # 문자열 그대로
+
+
 if __name__ == "__main__":
     unittest.main()
