@@ -10,7 +10,7 @@ import difflib
 import json
 import math
 
-from common import emit, http_json, is_error, require_env
+from common import emit, fail, http_json, is_error, require_env
 
 SEARCH_URL = "https://places.googleapis.com/v1/places:searchText"
 FIELD_MASK = ",".join([
@@ -61,14 +61,20 @@ def _km(a, b):
 
 
 def cmd_cluster(args):
-    with open(args.input, encoding="utf-8") as f:
-        data = json.load(f)
+    try:
+        with open(args.input, encoding="utf-8") as f:
+            data = json.load(f)
+    except OSError as exc:
+        fail(f"입력 파일을 읽을 수 없습니다: {exc}", None, "--input 경로 확인")
+    except json.JSONDecodeError as exc:
+        fail(f"입력 JSON 파싱 실패: {exc}", None, "02-verified.json 형식 확인")
     verified = [p for p in data.get("places", [])
                 if p.get("verified") and p.get("location")]
     clusters = []
     for place in verified:
         home = None
         for c in clusters:
+            # first-fit: 반경 내 첫 클러스터에 배정 (nearest-fit 아님, 의도된 단순화)
             if _km(place["location"], c["centroid"]) <= args.radius_km:
                 home = c
                 break

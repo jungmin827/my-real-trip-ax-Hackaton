@@ -62,6 +62,28 @@ class ClusterTests(unittest.TestCase):
         sizes = sorted(len(c["places"]) for c in out["clusters"])
         self.assertEqual(sizes, [1, 2])
 
+    def test_cluster_missing_input_emits_error_json(self):
+        buf = io.StringIO()
+        with mock.patch("sys.stdout", buf):
+            with self.assertRaises(SystemExit) as cm:
+                places_api.main(["cluster", "--input", "/no/such/file.json"])
+        self.assertEqual(cm.exception.code, 0)
+        out = json.loads(buf.getvalue())
+        self.assertIn("error", out)
+
+    def test_cluster_corrupt_json_emits_error_json(self):
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False,
+                                         encoding="utf-8") as f:
+            f.write("{ this is not valid json ")
+            path = f.name
+        buf = io.StringIO()
+        with mock.patch("sys.stdout", buf):
+            with self.assertRaises(SystemExit) as cm:
+                places_api.main(["cluster", "--input", path])
+        self.assertEqual(cm.exception.code, 0)
+        out = json.loads(buf.getvalue())
+        self.assertIn("error", out)
+
 
 if __name__ == "__main__":
     unittest.main()
