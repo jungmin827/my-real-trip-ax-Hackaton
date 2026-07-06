@@ -225,6 +225,24 @@ class FlightCalendarTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             run_cli(["flights", "--dep", "ICN", "--arr", "KIX", "--period", "8"])
 
+    def test_flights_none_total_price_sorts_last_without_crash(self):
+        def fake_http(url, *, payload=None, **kw):
+            return {"data": [{"totalPrice": 200000}, {"totalPrice": None},
+                             {"totalPrice": 100000}],
+                    "meta": {}, "result": {"status": 200, "code": "success"}}
+        with mock.patch.object(mrt_api, "http_json", fake_http):
+            out = run_cli(["flights", "--dep", "ICN", "--arr", "KIX",
+                           "--period", "4"])
+        prices = [i["totalPrice"] for i in out["items"]]
+        self.assertEqual(prices, [100000, 200000, None])    # None은 뒤로
+        self.assertEqual(len(out["items"]), 3)
+
+    def test_flights_rejects_partial_start_end(self):
+        # --start만 주고 --end 없으면 조용히 window로 폴백하지 않고 에러 emit
+        out = run_cli(["flights", "--dep", "ICN", "--arr", "KIX",
+                       "--period", "4", "--start", "2026-08-01"])
+        self.assertIn("error", out)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -131,7 +131,18 @@ def cmd_airports(args):
     emit(_unwrap(resp))
 
 
+def _flight_price_key(item):
+    # totalPrice가 없거나 None이면 정렬 뒤로(inf). None을 sorted 키로 넘기면 TypeError.
+    price = item.get("totalPrice")
+    return price if isinstance(price, (int, float)) else float("inf")
+
+
 def cmd_flights(args):
+    # start/end는 짝으로만 유효 — 한쪽만 지정 시 조용한 window 폴백 대신 명시적 거부.
+    if bool(args.start) != bool(args.end):
+        emit({"error": "--start와 --end는 함께 지정하거나 둘 다 생략하세요",
+              "status": None, "hint": "--start/--end는 함께 지정하세요"})
+        return
     # depCityCd/arrCityCd는 이름과 달리 IATA 공항코드(airport.code)를 받는다.
     payload = {"depCityCd": args.dep, "arrCityCd": args.arr, "period": args.period}
     if args.start and args.end:
@@ -152,7 +163,7 @@ def cmd_flights(args):
         emit(data)
         return
     # data는 캘린더 원소 리스트(숙소와 달리 dict 아님). totalPrice 오름차순 정렬.
-    items = sorted(data or [], key=lambda x: x.get("totalPrice", float("inf")))
+    items = sorted(data or [], key=_flight_price_key)
     emit({"dep": args.dep, "arr": args.arr, "period": args.period,
           "source": source, "items": items[: args.max_items]})
 
