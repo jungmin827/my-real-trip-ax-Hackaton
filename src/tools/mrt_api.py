@@ -22,9 +22,9 @@ def _headers():
 
 
 def cmd_categories(args):
-    emit(http_json(f"{BASE}/v1/products/tna/categories",
-                   payload={"city": args.city},
-                   headers=_headers(), min_interval=INTERVAL_TNA))
+    emit(_unwrap(http_json(f"{BASE}/v1/products/tna/categories",
+                           payload={"city": args.city},
+                           headers=_headers(), min_interval=INTERVAL_TNA)))
 
 
 def cmd_search(args):
@@ -46,9 +46,10 @@ def cmd_search(args):
         if is_error(resp):
             emit(resp)
             return
-        total = resp.get("totalCount", total)
-        items.extend(resp.get("items") or [])
-        if not resp.get("hasNextPage"):
+        data = _unwrap(resp)
+        total = data.get("totalCount", total)
+        items.extend(data.get("items") or [])
+        if not data.get("hasNextPage"):
             break
         page += 1
     emit({"keyword": args.keyword, "category": args.category,
@@ -56,26 +57,26 @@ def cmd_search(args):
 
 
 def cmd_detail(args):
-    emit(http_json(f"{BASE}/v1/products/tna/detail",
-                   payload={"gid": args.gid},
-                   headers=_headers(), min_interval=INTERVAL_TNA))
+    emit(_unwrap(http_json(f"{BASE}/v1/products/tna/detail",
+                           payload={"gid": args.gid},
+                           headers=_headers(), min_interval=INTERVAL_TNA)))
 
 
 def cmd_options(args):
-    emit(http_json(f"{BASE}/v1/products/tna/options",
-                   payload={"gid": args.gid, "selectedDate": args.date},
-                   headers=_headers(), min_interval=INTERVAL_OPT))
+    emit(_unwrap(http_json(f"{BASE}/v1/products/tna/options",
+                           payload={"gid": args.gid, "selectedDate": args.date},
+                           headers=_headers(), min_interval=INTERVAL_OPT)))
 
 
 def cmd_calendars(args):
     # basePrice는 표시용 문자열 — 파싱·가공 없이 그대로 통과시킨다.
-    emit(http_json(f"{BASE}/v1/products/tna/calendars",
-                   payload={"gid": args.gid, "selectedDate": args.date},
-                   headers=_headers(), min_interval=INTERVAL_CAL))
+    emit(_unwrap(http_json(f"{BASE}/v1/products/tna/calendars",
+                           payload={"gid": args.gid, "selectedDate": args.date},
+                           headers=_headers(), min_interval=INTERVAL_CAL)))
 
 
 def _unwrap(resp):
-    # 숙소·항공 API 응답 봉투 {data, meta, result} → data만 반환 (없으면 그대로)
+    # 전 MRT API 공통 응답 봉투 {data, meta, result} → data만 반환 (없으면 그대로)
     if isinstance(resp, dict) and isinstance(resp.get("data"), (dict, list)):
         return resp["data"]
     return resp

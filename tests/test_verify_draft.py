@@ -32,8 +32,17 @@ class VerifyDraftTests(unittest.TestCase):
         def fake_http(url, *, payload=None, headers=None, method="POST", **kw):
             if url.endswith("/v1/products/tna/detail"):
                 if payload["gid"] == "G1":
-                    return {"title": "실재 상품"}
-                return {"error": "HTTP 404", "status": 404, "hint": ""}
+                    # 실제 wire-format: {data, meta, result} 봉투 + title은 빈 문자열일
+                    # 수 있음 (T10 실측) — description 등 실체 필드로 실존 판정
+                    return {"data": {"gid": "G1", "title": "",
+                                     "description": "실재 상품 설명",
+                                     "itineraries": []},
+                            "meta": {}, "result": {"status": 200, "code": "success"}}
+                # 미존재 gid도 404가 아니라 200 + 전 필드 빈 값 (T10 실측)
+                return {"data": {"gid": payload["gid"], "title": "",
+                                 "description": "", "reviewScore": None,
+                                 "itineraries": []},
+                        "meta": {}, "result": {"status": 200, "code": "success"}}
             # Places 상세: GET https://places.googleapis.com/v1/places/P1
             return {"id": "P1", "displayName": {"text": "장소1"}}
 

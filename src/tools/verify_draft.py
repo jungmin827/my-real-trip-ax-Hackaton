@@ -43,9 +43,15 @@ def main(argv=None):
     for gid in gids:
         resp = http_json(MRT_DETAIL, payload={"gid": gid},
                          headers=mrt_headers, min_interval=0.6)
-        ok = not is_error(resp) and bool(resp.get("title"))
+        # MRT 응답 봉투 {data, meta, result} — 본문은 data 안에 있다.
+        body = resp.get("data") if isinstance(resp.get("data"), dict) else resp
+        # 미존재 gid도 200 + 전 필드 빈 값으로 응답 (T10 실측). title만으로는
+        # 판정 불가 — 실체 필드 중 하나라도 채워져 있으면 실존으로 본다.
+        ok = not is_error(resp) and bool(body.get("title") or
+                                         body.get("description") or
+                                         body.get("itineraries"))
         products.append({"gid": gid, "exists": ok,
-                         "title": resp.get("title") if ok else None})
+                         "title": (body.get("title") or None) if ok else None})
 
     places = []
     for place in verified.get("places", []):

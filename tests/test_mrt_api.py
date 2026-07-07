@@ -21,11 +21,14 @@ class SearchPaginationTests(unittest.TestCase):
         os.environ["MRT_API_KEY"] = "test-key"
 
     def test_search_merges_pages_1_based_until_max_items(self):
+        # 실제 wire-format: tna 응답도 {data, meta, result} 봉투 (T10 스모크로 확인)
         pages = {
-            1: {"items": [{"gid": "a"}, {"gid": "b"}], "hasNextPage": True,
-                "totalCount": 3, "perPage": 2},
-            2: {"items": [{"gid": "c"}], "hasNextPage": False,
-                "totalCount": 3, "perPage": 2},
+            1: {"data": {"items": [{"gid": "a"}, {"gid": "b"}],
+                         "hasNextPage": True, "totalCount": 3, "perPage": 2},
+                "meta": {}, "result": {"status": 200, "code": "success"}},
+            2: {"data": {"items": [{"gid": "c"}],
+                         "hasNextPage": False, "totalCount": 3, "perPage": 2},
+                "meta": {}, "result": {"status": 200, "code": "success"}},
         }
         seen = []
         def fake_http(url, *, payload=None, headers=None, **kw):
@@ -41,8 +44,10 @@ class SearchPaginationTests(unittest.TestCase):
 
     def test_search_stops_at_max_items(self):
         def fake_http(url, *, payload=None, headers=None, **kw):
-            return {"items": [{"gid": f"g{payload['page']}-{i}"} for i in range(5)],
-                    "hasNextPage": True, "totalCount": 100, "perPage": 5}
+            return {"data": {"items": [{"gid": f"g{payload['page']}-{i}"}
+                             for i in range(5)],
+                             "hasNextPage": True, "totalCount": 100, "perPage": 5},
+                    "meta": {}, "result": {"status": 200, "code": "success"}}
         with mock.patch.object(mrt_api, "http_json", fake_http):
             out = run_cli(["search", "--keyword", "교토", "--max-items", "7"])
         self.assertEqual(len(out["items"]), 7)
@@ -54,10 +59,12 @@ class SearchPaginationTests(unittest.TestCase):
             out = run_cli(["search", "--keyword", "교토"])
         self.assertEqual(out["status"], 500)
 
-    def test_categories_passthrough(self):
+    def test_categories_unwraps_envelope(self):
         def fake_http(url, *, payload=None, **kw):
             assert payload == {"city": "오사카"}
-            return {"categories": [{"name": "투어", "value": "tour"}], "totalCount": 10}
+            return {"data": {"categories": [{"name": "투어", "value": "tour"}],
+                             "totalCount": 10},
+                    "meta": {}, "result": {"status": 200, "code": "success"}}
         with mock.patch.object(mrt_api, "http_json", fake_http):
             out = run_cli(["categories", "--city", "오사카"])
         self.assertEqual(out["categories"][0]["value"], "tour")
@@ -71,7 +78,8 @@ class OptionsCalendarsTests(unittest.TestCase):
         captured = {}
         def fake_http(url, *, payload=None, **kw):
             captured.update(payload); captured["url"] = url
-            return {"options": [{"id": 1, "salePrice": 15000}]}
+            return {"data": {"options": [{"id": 1, "salePrice": 15000}]},
+                    "meta": {}, "result": {"status": 200, "code": "success"}}
         with mock.patch.object(mrt_api, "http_json", fake_http):
             out = run_cli(["options", "--gid", "G1", "--date", "2026-08-01"])
         self.assertTrue(captured["url"].endswith("/v1/products/tna/options"))
@@ -81,7 +89,9 @@ class OptionsCalendarsTests(unittest.TestCase):
 
     def test_calendars_passes_baseprice_untouched(self):
         def fake_http(url, *, payload=None, **kw):
-            return {"date": "2026-08", "basePrice": "15,000원~", "blockDates": []}
+            return {"data": {"date": "2026-08", "basePrice": "15,000원~",
+                             "blockDates": []},
+                    "meta": {}, "result": {"status": 200, "code": "success"}}
         with mock.patch.object(mrt_api, "http_json", fake_http):
             out = run_cli(["calendars", "--gid", "G1", "--date", "2026-08-01"])
         self.assertEqual(out["basePrice"], "15,000원~")   # 문자열 그대로
