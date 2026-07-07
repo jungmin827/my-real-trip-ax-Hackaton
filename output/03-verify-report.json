@@ -1,0 +1,72 @@
+{
+  "products": [
+    {
+      "gid": "3754078",
+      "exists": true,
+      "title": null
+    },
+    {
+      "gid": "3851669",
+      "exists": true,
+      "title": null
+    },
+    {
+      "gid": "5868769",
+      "exists": true,
+      "title": null
+    },
+    {
+      "gid": "4519537",
+      "exists": true,
+      "title": null
+    },
+    {
+      "gid": "5829023",
+      "exists": true,
+      "title": null
+    },
+    {
+      "gid": "5820626",
+      "exists": true,
+      "title": null
+    }
+  ],
+  "places": [
+    {
+      "place_id": "ChIJiaXmTgChfDUR05tl7BduVD0",
+      "exists": true,
+      "display_name": "Berliner Wurst"
+    },
+    {
+      "place_id": "ChIJRf_Iy-V1nkcRYkahFTv_cv8",
+      "exists": true,
+      "display_name": "Steinheil 16"
+    },
+    {
+      "place_id": "ChIJl3iTk_R1nkcRWv8Z_6jCLAA",
+      "exists": true,
+      "display_name": "Frauenkirche"
+    },
+    {
+      "place_id": "ChIJ01CaE2PfnUcRUpb8Ylg-UXo",
+      "exists": true,
+      "display_name": "Deutsches Museum"
+    },
+    {
+      "place_id": "ChIJe8ga9v11nkcRX8CtPNbgTJs",
+      "exists": true,
+      "display_name": "Augustiner-Keller"
+    },
+    {
+      "place_id": "ChIJayv4lZd1nkcR0e_vfGLfm8k",
+      "exists": true,
+      "display_name": "English Garden"
+    }
+  ],
+  "summary": {
+    "products_total": 6,
+    "products_ok": 6,
+    "places_total": 6,
+    "places_ok": 6
+  }
+}

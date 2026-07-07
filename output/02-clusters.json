@@ -1,0 +1,192 @@
+{
+  "clusters": [
+    {
+      "label": "베를리너 부어스트 일대",
+      "places": [
+        {
+          "name": "뮌헨 중앙역 앞 커리부어스트 푸드트럭",
+          "query_name": "커리부어스트",
+          "query": "커리부어스트 뮌헨 음식점",
+          "verified": true,
+          "place_id": "ChIJiaXmTgChfDUR05tl7BduVD0",
+          "display_name": "베를리너 부어스트",
+          "formatted_address": "대한민국 서울특별시 관악구 관악로14길 27 베를리너 부어스트 1층",
+          "location": {
+            "latitude": 37.4790867,
+            "longitude": 126.95411610000001
+          },
+          "business_status": "OPERATIONAL",
+          "types": [
+            "german_restaurant",
+            "western_restaurant",
+            "european_restaurant",
+            "restaurant",
+            "food",
+            "point_of_interest",
+            "establishment"
+          ],
+          "rating": 4.9,
+          "match_confidence": 0.714,
+          "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJiaXmTgChfDUR05tl7BduVD0"
+        }
+      ],
+      "centroid": {
+        "latitude": 37.4790867,
+        "longitude": 126.95411610000001
+      }
+    },
+    {
+      "label": "슈타인하일 16 일대",
+      "places": [
+        {
+          "name": "뮌헨역 근처 슈니첼 맛집",
+          "query_name": "슈니첼 레스토랑",
+          "query": "슈니첼 레스토랑 뮌헨 음식점",
+          "verified": true,
+          "place_id": "ChIJRf_Iy-V1nkcRYkahFTv_cv8",
+          "display_name": "슈타인하일 16",
+          "formatted_address": "Steinheilstraße 16, 80333 München-Maxvorstadt, 독일",
+          "location": {
+            "latitude": 48.1498993,
+            "longitude": 11.564211
+          },
+          "business_status": "OPERATIONAL",
+          "types": [
+            "german_restaurant",
+            "bavarian_restaurant",
+            "european_restaurant",
+            "restaurant",
+            "food",
+            "point_of_interest",
+            "establishment"
+          ],
+          "rating": 4.6,
+          "match_confidence": 0.143,
+          "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJRf_Iy-V1nkcRYkahFTv_cv8",
+          "retry": {
+            "query": "슈니첼 레스토랑 뮌헨 중앙역 뮌헨 야외 테라스",
+            "display_name": "슈타인하일 16",
+            "match_confidence": 0.105,
+            "note": "독립 질의 2회 모두 동일 장소 반환 — 유력 후보이나 썰에 이름이 없어 컨펌 필요"
+          }
+        },
+        {
+          "name": "프라우엔키르헤",
+          "query_name": "프라우엔키르헤",
+          "query": "프라우엔키르헤 뮌헨 성당",
+          "verified": true,
+          "place_id": "ChIJl3iTk_R1nkcRWv8Z_6jCLAA",
+          "display_name": "뮌헨 프라우엔키르헤",
+          "formatted_address": "Frauenplatz 1, 80331 München, 독일",
+          "location": {
+            "latitude": 48.1386649,
+            "longitude": 11.5730127
+          },
+          "business_status": "OPERATIONAL",
+          "types": [
+            "tourist_attraction",
+            "church",
+            "place_of_worship",
+            "point_of_interest",
+            "association_or_organization",
+            "establishment"
+          ],
+          "rating": 4.6,
+          "match_confidence": 0.875,
+          "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJl3iTk_R1nkcRWv8Z_6jCLAA"
+        },
+        {
+          "name": "프라우엔키르헤 근처 대학생 무료 박물관",
+          "query_name": "박물관",
+          "query": "박물관 뮌헨 박물관",
+          "verified": true,
+          "place_id": "ChIJ01CaE2PfnUcRUpb8Ylg-UXo",
+          "display_name": "국립 독일 박물관",
+          "formatted_address": "Museumsinsel 1, 80538 München, 독일",
+          "location": {
+            "latitude": 48.1298707,
+            "longitude": 11.5834522
+          },
+          "business_status": "OPERATIONAL",
+          "types": [
+            "tourist_attraction",
+            "museum",
+            "point_of_interest",
+            "establishment"
+          ],
+          "rating": 4.5,
+          "match_confidence": 0.6,
+          "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJ01CaE2PfnUcRUpb8Ylg-UXo",
+          "note": "썰에 이름 미상 — 매칭된 박물관이 실제 방문지인지 컨펌 필요"
+        },
+        {
+          "name": "아우구스티너 켈러",
+          "query_name": "아우구스티너 켈러",
+          "query": "아우구스티너 켈러 뮌헨 비어가든",
+          "verified": true,
+          "place_id": "ChIJe8ga9v11nkcRX8CtPNbgTJs",
+          "display_name": "아우구스티너 켈러",
+          "formatted_address": "Arnulfstraße 52, 80335 München-Maxvorstadt, 독일",
+          "location": {
+            "latitude": 48.1433523,
+            "longitude": 11.551979099999999
+          },
+          "business_status": "OPERATIONAL",
+          "types": [
+            "german_restaurant",
+            "bavarian_restaurant",
+            "beer_garden",
+            "brewpub",
+            "european_restaurant",
+            "pub",
+            "bar",
+            "restaurant",
+            "food",
+            "point_of_interest",
+            "establishment"
+          ],
+          "rating": 4.4,
+          "match_confidence": 1.0,
+          "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJe8ga9v11nkcRX8CtPNbgTJs"
+        }
+      ],
+      "centroid": {
+        "latitude": 48.1404468,
+        "longitude": 11.56816375
+      }
+    },
+    {
+      "label": "영국 정원 일대",
+      "places": [
+        {
+          "name": "영국정원",
+          "query_name": "영국정원",
+          "query": "영국정원 뮌헨 공원",
+          "verified": true,
+          "place_id": "ChIJayv4lZd1nkcR0e_vfGLfm8k",
+          "display_name": "영국 정원",
+          "formatted_address": "독일 뮌헨",
+          "location": {
+            "latitude": 48.164232299999995,
+            "longitude": 11.6055522
+          },
+          "business_status": "OPERATIONAL",
+          "types": [
+            "park",
+            "tourist_attraction",
+            "sports_activity_location",
+            "point_of_interest",
+            "establishment"
+          ],
+          "rating": 4.7,
+          "match_confidence": 1.0,
+          "maps_url": "https://www.google.com/maps/place/?q=place_id:ChIJayv4lZd1nkcR0e_vfGLfm8k"
+        }
+      ],
+      "centroid": {
+        "latitude": 48.164232299999995,
+        "longitude": 11.6055522
+      }
+    }
+  ]
+}

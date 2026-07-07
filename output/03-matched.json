@@ -1,0 +1,79 @@
+{
+  "clusters": [
+    {
+      "cluster": "뮌헨 중앙역 일대 (커리부어스트 푸드트럭)",
+      "mrt_products": [],
+      "비고": "개별 가게(푸드트럭) 경험 — MRT 상품 매칭 대상 아님. 초안에는 큐레이터 경험 서술로만 반영"
+    },
+    {
+      "cluster": "구시가지 도보권 (슈니첼·프라우엔키르헤·박물관·아우구스티너 켈러)",
+      "mrt_products": [
+        {
+          "gid": "3754078",
+          "itemName": "하루만에 끝내는 뮌헨 워킹투어(님펜부르크+구시가지, 소그룹+한국어 투어)",
+          "salePrice": 79900,
+          "reviewScore": 5.0,
+          "reviewCount": 269,
+          "productUrl": "https://experiences.myrealtrip.com/products/3754078",
+          "deepLink": "mrt://experiences/detail/3754078",
+          "매칭근거": "구시가지 도보 동선과 일치하는 한국어 워킹투어 — 리뷰 269건 최다"
+        },
+        {
+          "gid": "3851669",
+          "itemName": "(한국어) 뮌헨 필수 하프데이 투어!!",
+          "salePrice": 49000,
+          "reviewScore": 5.0,
+          "reviewCount": 179,
+          "productUrl": "https://experiences.myrealtrip.com/products/3851669",
+          "deepLink": "mrt://experiences/detail/3851669",
+          "매칭근거": "반나절 필수 코스 투어 — 짧은 1박2일 일정에 적합, 리뷰 179건"
+        },
+        {
+          "gid": "5868769",
+          "itemName": "레지덴츠 미술관: 우선 입장 + 가이드 투어",
+          "salePrice": 13738,
+          "reviewScore": 5.0,
+          "reviewCount": 3,
+          "productUrl": "https://experiences.myrealtrip.com/products/5868769",
+          "deepLink": "mrt://experiences/detail/5868769",
+          "매칭근거": "프라우엔키르헤 도보권 레지덴츠 미술관 우선입장 — 썰의 박물관 경험을 대체 가능한 인근 상품"
+        },
+        {
+          "gid": "4519537",
+          "itemName": "(한국어) 뮌헨 필수 피나코텍 투어!!",
+          "salePrice": 49000,
+          "reviewScore": 0.0,
+          "reviewCount": 0,
+          "productUrl": "https://experiences.myrealtrip.com/products/4519537",
+          "deepLink": "mrt://experiences/detail/4519537",
+          "매칭근거": "피나코텍 한국어 투어 — 썰의 '대학생 무료 박물관'이 피나코텍일 가능성, 컨펌 필요"
+        },
+        {
+          "gid": "5829023",
+          "itemName": "[뮌헨] 바이에른 전통문화 체험 + 현지 맥주 시음 프리미엄 투어",
+          "salePrice": 84827,
+          "reviewScore": 5.0,
+          "reviewCount": 29,
+          "productUrl": "https://experiences.myrealtrip.com/products/5829023",
+          "deepLink": "mrt://experiences/detail/5829023",
+          "매칭근거": "바이에른 전통문화 + 현지 맥주 시음 — 아우구스티너 켈러 맥주 경험과 테마 일치, ★5.0"
+        },
+        {
+          "gid": "5820626",
+          "itemName": "[뮌헨] 맥주 & 옥토버페스트 박물관 프라이빗 투어 + 바이에른 전통 저녁 식사",
+          "salePrice": 119243,
+          "reviewScore": 4.8,
+          "reviewCount": 168,
+          "productUrl": "https://experiences.myrealtrip.com/products/5820626",
+          "deepLink": "mrt://experiences/detail/5820626",
+          "매칭근거": "맥주·옥토버페스트 박물관 + 전통 저녁식사 — 맥주 테마 심화, 리뷰 168건"
+        }
+      ]
+    },
+    {
+      "cluster": "영국정원 일대",
+      "mrt_products": [],
+      "비고": "keyword '영국정원' 검색 결과가 전부 런던 상품(도시 불일치)이라 제외 — 매칭 상품 없음. 무료 공원이므로 초안에 동선으로만 반영"
+    }
+  ]
+}
